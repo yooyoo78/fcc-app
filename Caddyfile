@@ -1,0 +1,14 @@
+{$DOMAIN:localhost} {
+	encode gzip
+
+	@api path /v1/* /v1beta/* /admin/api/* /health
+	handle @api {
+		reverse_proxy fcc-backend:8082 {
+			flush_interval -1
+		}
+	}
+
+	handle {
+		respond "Not Found" 404
+	}
+}
