@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 
-FROM python:3.14-slim-bookworm AS builder
+FROM python:3.14.10-slim-bookworm AS builder
 
 COPY --from=ghcr.io/astral-sh/uv:0.13.9 /uv /uvx /bin/
 
@@ -20,9 +20,11 @@ RUN --mount=type=cache,target=/root/.cache/uv \
     --mount=type=bind,source=pyproject.toml,target=pyproject.toml \
     uv sync --frozen --no-install-project --no-dev
 
-# Copy project source and git metadata (needed by hatch-vcs) and install package
+# Copy project source and install package (pretend version for hatch-vcs without .git)
+ARG APP_VERSION=0.1.0
+ENV SETUPTOOLS_SCM_PRETEND_VERSION_FOR_FREE_CLAUDE_CODE=${APP_VERSION}
+
 COPY pyproject.toml uv.lock README.md LICENSE ./
-COPY .git ./.git
 COPY scripts ./scripts
 COPY src ./src
 
@@ -30,7 +32,7 @@ RUN --mount=type=cache,target=/root/.cache/uv \
     uv sync --frozen --no-dev --no-editable
 
 
-FROM python:3.14-slim-bookworm AS runtime
+FROM python:3.14.10-slim-bookworm AS runtime
 
 ENV HOME=/data \
     HOST=0.0.0.0 \
@@ -50,6 +52,6 @@ VOLUME ["/data/.fcc"]
 EXPOSE 8082
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=15s --retries=3 \
-    CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8082/health', timeout=3)" || exit 1
+    CMD python -c 'import os, urllib.request; port = os.environ.get("PORT", "8082"); urllib.request.urlopen(f"http://127.0.0.1:{port}/health", timeout=3)' || exit 1
 
 CMD ["fcc-server"]
