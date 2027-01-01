@@ -13,7 +13,7 @@ import type {
 } from "./types";
 
 export const API_BASE = (import.meta.env.VITE_API_BASE_URL || "").replace(/\/$/, "");
-const ADMIN_TOKEN_KEY = "fcc_admin_token";
+const ADMIN_TOKEN_KEY = "fcc-admin-6e0u3UzIPz8NsnYS8ppvJaIUm6mtiBGluagrEnYROH4";
 
 export function getAdminToken(): string | null {
   try {
