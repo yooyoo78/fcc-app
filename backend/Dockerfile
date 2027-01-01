@@ -22,7 +22,9 @@ RUN --mount=type=cache,target=/root/.cache/uv \
 
 # Copy project source and install package (pretend version for hatch-vcs without .git)
 ARG APP_VERSION=0.1.0
-ENV SETUPTOOLS_SCM_PRETEND_VERSION_FOR_FREE_CLAUDE_CODE=${APP_VERSION}
+ENV SETUPTOOLS_SCM_PRETEND_VERSION_FOR_FREE_CLAUDE_CODE=${APP_VERSION} \
+    SETUPTOOLS_SCM_PRETEND_VERSION=${APP_VERSION} \
+    VCS_VERSIONING_PRETEND_VERSION=${APP_VERSION}
 
 COPY pyproject.toml uv.lock README.md LICENSE ./
 COPY scripts ./scripts
